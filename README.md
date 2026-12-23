@@ -19,7 +19,9 @@ fonts/                *.woff2 por familia y subset (unicode-range decide cuáles
 og-image.png          Preview de link (1200×630). Fuente y comando en dev/og-image.html
 upgrade.html          Checkout de Paddle (abierto desde la app)
 mp/result/, mp/return/  Páginas de retorno de Mercado Pago
-404.html
+404.html              Catch-all de GitHub Pages: /i/<token> carga guest/, /b/<id> invita a abrir la app
+guest/                Web de invitados: ver y pagar tu parte sin la app (Edge Function guest-bill)
+mp/guest/             Retorno de Mercado Pago de un invitado web
 .well-known/          assetlinks.json (App Links de Android)
 dev/                  No se sirve como parte del sitio; ver abajo
 ```
@@ -33,11 +35,16 @@ cambiar `--accent` ahí repinta la marca entera.
 Para verlo local hace falta un servidor (las fuentes no cargan por `file://`):
 
 ```sh
-python3 -m http.server 8080   # → http://localhost:8080
+node dev/serve.mjs   # → http://localhost:8080
 ```
+
+`dev/serve.mjs` imita a GitHub Pages (lo que no existe responde `404.html`), así
+que sirve para probar `/i/<token>`. En `localhost` la web de invitados usa el
+backend de **QA**; en cualquier otro dominio, el de producción.
 
 ## dev/
 
+- `serve.mjs` — servidor local, ver arriba.
 - `og-image.html` — fuente de `og-image.png`, con el comando para regenerarlo.
 
 ## El bundle original

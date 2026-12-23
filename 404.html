@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Typple</title>
+<meta name="robots" content="noindex">
+<!-- /i/<token>: el token es una credencial, no debe viajar en el Referer. -->
+<meta name="referrer" content="no-referrer">
 <meta name="apple-itunes-app" content="app-id=PLACEHOLDER_APP_ID">
-<style>
+<style id="base">
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#F6F3EE;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
   .card{max-width:480px;text-align:center}
@@ -16,6 +19,10 @@
 </style>
 </head>
 <body>
+<main class="guest" id="guest" hidden>
+  <a class="brand" href="/">typple</a>
+  <div class="state"><p role="status">Cargando tu cuenta…</p></div>
+</main>
 <div class="card" id="card">
   <h1 id="title">Typple</h1>
   <p id="message">Cargando…</p>
@@ -28,26 +35,38 @@
   var isInvite = /^\/i\/[A-Za-z0-9_-]+\/?$/.test(path);
   // Link de una cuenta ya compartida: solo lo abre quien está en ella.
   var isBill = /^\/b\/[A-Za-z0-9-]+\/?$/.test(path);
+
+  // Invitación: la web muestra la cuenta y permite pagar sin la app.
+  if (isInvite) {
+    ['/css/fonts.css', '/css/tokens.css', '/guest/guest.css'].forEach(function (href) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    });
+    document.getElementById('base').remove();
+    document.getElementById('card').remove();
+    var script = document.createElement('script');
+    script.src = '/guest/guest.js';
+    document.body.appendChild(script);
+    return;
+  }
+
   var title = document.getElementById('title');
   var message = document.getElementById('message');
   var cta = document.getElementById('cta');
   var note = document.getElementById('note');
 
-  if (!isInvite && !isBill) {
+  if (!isBill) {
     title.textContent = 'Página no encontrada';
     message.textContent = 'No encontramos lo que buscas.';
     cta.style.display = 'inline-block';
     return;
   }
 
-  title.textContent = isBill
-    ? 'Esta cuenta está en Typple'
-    : 'Te invitan a un split en Typple';
-  var pitch = isBill
-    ? 'Ábrela en la app con el correo con el que te agregaron para ver tu parte y pagar.'
-    : 'Instala Typple para hacer claim de tu lugar en el split.';
-  var after = 'Una vez instalada Typple, vuelve a tocar el link desde donde lo recibiste (WhatsApp, SMS)' +
-    (isBill ? '.' : ' para hacer claim.');
+  title.textContent = 'Esta cuenta está en Typple';
+  var pitch = 'Ábrela en la app con el correo con el que te agregaron para ver tu parte y pagar.';
+  var after = 'Una vez instalada Typple, vuelve a tocar el link desde donde lo recibiste (WhatsApp, SMS).';
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/.test(ua);
   var isAndroid = /Android/.test(ua);

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Tu pago · Typple</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/css/fonts.css" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/guest/guest.css" />
+</head>
+<body>
+  <main class="guest">
+    <a class="brand" href="/">typple</a>
+    <div class="state">
+      <h1 id="title">Volviendo a tu cuenta…</h1>
+      <p id="hint"></p>
+    </div>
+  </main>
+  <script>
+    // Retorno del checkout de un invitado web. Vuelve a su link /i/<token>,
+    // que guest.js dejó guardado: el token nunca pasa por Mercado Pago.
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var status = params.get('status') || params.get('collection_status');
+      var result = status === 'approved' ? 'approved'
+        : status === 'pending' || status === 'in_process' ? 'pending'
+        : 'failed';
+      var path = null;
+      try { path = localStorage.getItem('typple.guest.return'); } catch (e) { /* sin storage */ }
+      if (path && /^\/i\/[A-Za-z0-9_-]+\/?$/.test(path)) {
+        location.replace(path + '#pago=' + result);
+        return;
+      }
+      // Volvió en otro navegador: no sabemos qué link era.
+      var copy = {
+        approved: ['Pago enviado', 'Vuelve a abrir el link que te compartieron para ver la confirmación.'],
+        pending: ['Tu pago está en proceso', 'No pagues de nuevo. Vuelve más tarde al link que te compartieron para ver si se confirmó.'],
+        failed: ['El pago no se completó', 'Vuelve a abrir el link que te compartieron para intentarlo de nuevo.'],
+      }[result];
+      document.getElementById('title').textContent = copy[0];
+      document.getElementById('hint').textContent = copy[1];
+    })();
+  </script>
+</body>
+</html>
