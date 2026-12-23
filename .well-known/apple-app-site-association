@@ -4,7 +4,8 @@
       {
         "appIDs": ["<TEAM_ID>.com.typple"],
         "components": [
-          {"/": "/i/*", "comment": "Claim invitation"}
+          {"/": "/i/*", "comment": "Claim invitation"},
+          {"/": "/b/*", "comment": "Bill detail"}
         ]
       }
     ]
